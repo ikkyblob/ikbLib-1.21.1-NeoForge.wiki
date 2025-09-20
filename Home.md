@@ -13,7 +13,7 @@ ikbLib's voronoi noise functions all use a common system based on the FastNoiseL
 This is a basic voronoi noise function. It recalculates each time it's called, making it ideal for one-time uses. It takes the following parameters (and their data types):
  - `"scale"` (double) the width of an average cell. This value must be defined by a data pack. Literally, it defines the size of the grid used for plates.
  - `"salt"` (long) a value which is added to the seed. Defaults to 0.
- - `"flat"` (boolean) whether or not to use "flat mode" calculations. By default, all plate centers and y positions are calculated as y = 0. When turned off, the actual y position is used and plates are offset in the y direction. Can be used with or without flat_cache to fix y positions without moving the y offset of plates. Not recommended with high scales.
+ - `"flat"` (boolean) whether or not to use "flat mode" calculations. By default, all plate centers and y positions are calculated as y = 0. When turned off, the actual y position is used and plates are offset in the y direction. Can be used with flat_cache to sample from a fixed y position but still offset plates in the y direction. Not recommended with high scales.
  - `"jitter"` (double) a value from 0 to 0.5 which scales the random offset of each plate's center. Defaults to 0.4. At 0, creates a perfectly square grid of points.
  - `"metric"` (int) a value from 0 to 5 which determines which distance metric to use. Defaults to 1 (see below).
  - `"mode"` (int) a value from 0 to 1 which determines the output mode. Defaults to 0 (see below).
