@@ -43,7 +43,7 @@ The `cached_voronoi` function defines the voronoi diagram which you're sampling 
  - `"maxCheck"` (int) a value from 1 to 9 which tells minecraft how many plates to save data for. At the default value of 3, for example, it saves only the three nearest plates to a given point. If you attempt to pull values for a fourth, the function will fail and output 0 by default.
 
 Then, `pull_from_voronoi` is used to take a cached value from the `cached_voronoi` (if you try to calculate from `cached_voronoi` as a normal density function, it simply returns 0). It accepts the following parameters:
- - `"mode", "ordinal" see above. Both are optional and act as they do with the basic function.
+ - `"mode", "ordinal"` see above. Both are optional and act as they do with the basic function.
  - `"cache"` (densityFunction) a required parameter which indicates which `cached_voronoi` function to pull from. It can also pull from a `flat_cache`, `cache_once`, or the like as long as it wraps a `cached_voronoi`. Multiple `pull_from_voronoi` functions can (and should) use the same `cache` parameter.
 
 # Seeded Density Functions
