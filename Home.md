@@ -3,11 +3,14 @@ ikbLib is a library mod which currently implements the following:
  - An API for creating new density functions which use the world seed to generate noise
  - An API for creating fluids which flow over or under one another
 
-### The Core Voronoi Calculation
+# Voronoi Noise
+
+#### The Core Voronoi Calculation
 
 ikbLib's voronoi noise functions all use a common system based on the FastNoiseLite library. Each divides the world into a series of square regions called plates, then places a point in the center of each plate and offsets it by a random amount in the x and z directions. When the function is called, it compares the current block position to the plate it lies inside and its eight neighbors. The plates are put into a sorted list from closest center point to furthest center point. Then a plate is chosen from the list, and a corresponding value is output.
 
-### Basic Voronoi Noise `"ikblibrary:voronoi"`
+## Basic Voronoi Noise
+`"ikblibrary:voronoi"`
 
 This is a basic voronoi noise function. It recalculates each time it's called, making it ideal for one-time uses. It takes the following parameters (and their data types):
  - `"scale"` (double) the width of an average cell. This value must be defined by a data pack. Literally, this defines the size of the grid used for plates.
@@ -32,7 +35,8 @@ ikbLib's voronoi functions come with six integrated distance functions:
  - **2: Chebyshev.** The difference in x, y, and z values are calculated separately, then only the largest is used. On a chessboard, this is the distance a king would take to reach a point.
  - **3, 4, 5: Averages:** 3, 4, and 5 each calculate two of the other metrics, then average them together. 3 is Taxicab + Euclidean, 4 is Taxicab + Chebyshev, and 5 is Chebyshev and Euclidean.
 
-### Cached Voronoi Noise `"ikblibrary:cached_voronoi"` & `"ikblibrary:pull_cached_voronoi"`
+## Cached Voronoi Noise
+`"ikblibrary:cached_voronoi"` & `"ikblibrary:pull_cached_voronoi"`
 
 These two technical functions work in tandem to yield multiple values from a single voronoi diagram. Because the calculations are slightly more involved, but don't have to repeat for each point, this is recommended if you need to make complex calculations based on several values taken from nearby plates.
 
@@ -43,3 +47,9 @@ The `cached_voronoi` function defines the voronoi diagram which you're sampling 
 Then, `pull_from_voronoi` is used to take a cached value from the `cached_voronoi` (if you try to calculate from `cached_voronoi` as a normal density function, it simply returns 0). It accepts the following parameters:
  - `"mode", "ordinal" see above. Both are optional and act as they do with the basic function.
  - `"cache"` (densityFunction) a required parameter which indicates which `cached_voronoi` function to pull from. It can also pull from a `flat_cache`, `cache_once`, or the like as long as it wraps a `cached_voronoi`. Multiple `pull_from_voronoi` functions can (and should) use the same `cache` parameter.
+
+# Seeded Density Functions
+[to be written]
+
+# Stackable Fluids
+[to be written]
