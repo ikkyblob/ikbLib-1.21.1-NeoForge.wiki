@@ -5,8 +5,6 @@ ikbLib is a library mod which currently implements the following:
 
 # Voronoi Noise
 
-#### The Core Voronoi Calculation
-
 ikbLib's voronoi noise functions all use a common system based on the FastNoiseLite library. Each divides the world into a series of square regions called plates, then places a point in the center of each plate and offsets it by a random amount in the x and z directions. When the function is called, it compares the current block position to the plate it lies inside and its eight neighbors. The plates are put into a sorted list from closest center point to furthest center point. Then a plate is chosen from the list, and a corresponding value is output.
 
 ## Basic Voronoi Noise
