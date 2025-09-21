@@ -47,7 +47,93 @@ Then, `pull_from_voronoi` is used to take a cached value from the `cached_vorono
  - `"cache"` (densityFunction) a required parameter which indicates which `cached_voronoi` function to pull from. It can also pull from a `flat_cache`, `cache_once`, or the like as long as it wraps a `cached_voronoi`. Multiple `pull_from_voronoi` functions can (and should) use the same `cache` parameter.
 
 # Seeded Density Functions
-[to be written]
+ikbLib has a simple, easy-to-use API for adding seeded density functions to minecraft. To start, add ikbLib as a new dependency using [Modrinth Maven](https://support.modrinth.com/en/articles/8801191-modrinth-maven). Then, use the following template for your density function and (if you don't already have one) your noise sampler.
+
+```java
+public class NewDensityFunction implements SeededDensityFunction {
+
+    private static final MapCodec<NewDensityFunction> MAP_CODEC = RecordCodecBuilder.mapCodec((instance) ->
+            instance.group(
+                    Codec.DOUBLE.fieldOf("arg1").forGetter((input) -> input.arg1),
+                    Codec.DOUBLE.fieldOf("arg2").forGetter((input) -> input.arg2)
+            ).apply(instance, (NewDensityFunction::new))
+    );
+
+    public static final KeyDispatchDataCodec<NewDensityFunction> CODEC = KeyDispatchDataCodec.of(MAP_CODEC);
+
+    @Nullable
+    public ExampleNoise noise = null;
+
+    private final double arg1;
+    private final double arg2;
+
+    public NewDensityFunction(double arg1, double arg2) {
+        this.arg1 = arg1;
+        this.arg2 = arg2;
+    }
+
+    @Override
+    public double compute(FunctionContext pos) {
+        return this.noise.sample(pos, arg1, arg2);
+    }
+
+    @Override
+    public void fillArray(double[] doubles, ContextProvider contextProvider) {
+        contextProvider.fillAllDirectly(doubles, this);
+    }
+
+    @Override
+    public DensityFunction mapAll(Visitor visitor) {
+        return visitor.apply(this);
+    }
+
+    @Override
+    public double minValue() {}
+
+    @Override
+    public double maxValue() {}
+
+    @Override
+    public KeyDispatchDataCodec<? extends DensityFunction> codec() {
+        return CODEC;
+    }
+
+    @Override
+    public NewDensityFunction initialize(long levelSeed) {
+        this.noise = ExampleNoise.create(levelSeed);
+        return this;
+    }
+
+    public boolean initialized() {
+        return this.noise != null;
+    }
+
+}
+```
+```java
+public class ExampleNoise {
+
+    public static ExampleNoise create(long seed) {
+        return new ExampleNoise(seed);
+    }
+
+    ExampleNoise(long seed) {
+        this.seed = seed;
+    }
+
+    public long seed;
+
+    public double sample(DensityFunction.FunctionContext blockPos, double arg1, double arg2) {
+        //include whichever calculations you'd like here as long as it returns a double.
+    }
+}
+```
+
+### Some Notes
+Based on limited testing (and an amateur understanding of java), the following might help when troubleshooting:
+ - Take special care that your density function is not a record; this interferes with the attempt to create an instance, which is important for keeping the noise attached to the function. Similarly, it's recommended to use a `create()` method to make your noise sampler.
+ - If your noise sampler saves values in a hash map (like cached_voronoi uses), there's a chance that it can return null values from them. If that happens, you may need to double check that a value isn't null before returning it.
+ - Your `initialize()` method should return the same type as your main class (NewDensityFunction in the example). I'm pretty sure that if you just try making it return SeededDensityFunction (as in the interface), it may cause issues with upcasting.
 
 # Stackable Fluids
 [to be written]
