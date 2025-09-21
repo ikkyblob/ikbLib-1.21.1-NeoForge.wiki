@@ -136,4 +136,46 @@ Based on limited testing (and an amateur understanding of java), the following m
  - Your `initialize()` method should return the same type as your main class (NewDensityFunction in the example). I'm pretty sure that if you just try making it return SeededDensityFunction (as in the interface), it may cause issues with upcasting.
 
 # Stackable Fluids
-[to be written]
+`"ikblibrary:stackable_wet"` & `"ikblibrary:stackable_molten"`
+
+ikbLib uses a simple, mostly data-driven system for making fluids that stack onto one another. To apply this behaviour, simply add a stackable tag to your fluids (see an example config below). For best results, also define a density when creating the fluid's type.
+
+Fluids that share the same stackable tag will exhibit the following behaviours:
+ - When flowing sideways, lighter fluids will treat denser fluids as impassable.
+ - When flowing downwards, lighter fluids will disappear into denser fluids, but only if there's "space" (the fluid's level is 6 or lower).
+ - When flowing in any direction, denser fluids will flow through lighter fluids as if they were air.
+ - Where a lighter fluid and denser fluid touch, only the denser fluid's faces will render (the lighter fluid's faces will be cropped or culled to match).
+ - If a lighter fluid sits on top of a denser fluid, the space between them that would normally be "air" is instead filled with the lighter fluid. This affects rendering fluid faces, fog, breathing, and the like.
+
+If you encounter any missing functionality, please report the issue here on GitHub.
+
+#### Example Configuration `data/ikblibrary/tags/fluid/stackable_wet.json`
+```json
+{
+  "values": [
+    "ikbunderflow:source_brine",
+    "ikbunderflow:flowing_brine",
+    "minecraft:water",
+    "minecraft:flowing_water"
+  ]
+}
+```
+
+## Compatability
+ikbLibrary uses mixins to modify the following files:
+```
+// For Seeded Density Functions
+net.minecraft.world.level.levelgen.RandomState
+// For Stackable Fluids
+net.neoforged.neoforge.fluids.BaseFlowingFluid
+net.minecraft.client.Camera
+net.minecraft.client.renderer.block.LiquidBlockRenderer
+net.minecraft.client.renderer.chunk.SectionCompiler
+net.minecraft.world.entity.Entity
+net.minecraft.world.level.material.FlowingFluid
+net.minecraft.world.level.material.LavaFluid
+net.minecraft.world.level.material.WaterFluid
+```
+Of the changes made, most should have minimal impacts on compatibility, with the following exceptions:
+ - In the current version, large portions of LiquidBlockRenderer are entirely rewritten, and may behave strangely with other mods that alter fluid rendering. These changes have not been tested with shaders.
+ - If a modded fluid overrides the `canBeReplacedWith`, `canPassThrough`, or `isWaterHole` methods, it may also override the logic that checks for stackable fluids. For full compatability, it may be ideal to replicate this logic from ikbLib's source code.
