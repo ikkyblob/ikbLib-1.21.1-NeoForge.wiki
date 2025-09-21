@@ -161,7 +161,7 @@ If you encounter any missing functionality, please report the issue here on GitH
 }
 ```
 
-## Compatability
+# Compatability
 ikbLibrary uses mixins to modify the following files:
 ```
 // For Seeded Density Functions
